@@ -28,6 +28,8 @@ function distract(t, n, getText) {
   const used = new Set([answer]);
   const out = [];
   const tiers = [
+    // 라틴어 용어는 라틴어끼리 보기를 구성 (영어 보기와 섞이면 정답이 티 나므로)
+    ...(t.eng ? [ALL.filter((x) => x.eng && x.ch === t.ch), ALL.filter((x) => x.eng)] : []),
     ALL.filter((x) => x.ch === t.ch && group(x.cat) === g),
     ALL.filter((x) => group(x.cat) === g),
     ALL,
@@ -78,7 +80,7 @@ export function makeMC(t, kind) {
     return mcq(t, 'analyze', t.en, `'${part.p}'의 뜻은?`, part.m, wrongs, { promptLang: 'en', highlight: part.p });
   }
   if (kind === 'ko2en') {
-    const ask = t.cat === 'b' ? '알맞은 약어는?' : group(t.cat) === 'part' ? `알맞은 ${label}는?` : '알맞은 영어 용어는?';
+    const ask = t.cat === 'b' ? '알맞은 약어는?' : group(t.cat) === 'part' ? `알맞은 ${label}는?` : t.eng ? '알맞은 라틴어 용어는?' : '알맞은 의학용어는?';
     return mcq(t, 'ko2en', t.ko, ask, t.en, distract(t, 3, (x) => x.en), { choiceLang: 'en' });
   }
   const ask = t.cat === 'b' ? '이 약어의 뜻은?' : group(t.cat) === 'part' ? `이 ${label}의 뜻은?` : '이 용어의 뜻은?';
@@ -96,10 +98,12 @@ export function makeSpell(t) {
   if (t.cat === 'pl') {
     return { type: 'spell', t, prompt: `${t.en}`, ask: `'${t.ko}'의 복수형을 쓰세요`, target: t.an, answers: [norm(t.an)] };
   }
-  const ask = t.cat === 'b' ? '약어를 쓰세요' : `영어 ${group(t.cat) === 'part' ? CAT[t.cat].label : '용어'}를 쓰세요`;
+  const ask = t.cat === 'b' ? '약어를 쓰세요' : t.eng ? '라틴어로 쓰세요' : `${group(t.cat) === 'part' ? CAT[t.cat].label : '용어'} 철자를 쓰세요`;
   // 같은 뜻의 다른 항목(예: nephr/o · ren/o = 콩팥)도 정답으로 인정
   const same = ALL.filter((x) => x.id !== t.id && group(x.cat) === group(t.cat) && norm(x.ko) === norm(t.ko));
-  const answers = [...new Set([...answersFor(t.en), ...same.flatMap((x) => answersFor(x.en))])];
+  const base = [...answersFor(t.en), ...same.flatMap((x) => answersFor(x.en))];
+  // 근육은 'musculus'를 생략해도 정답
+  const answers = [...new Set([...base, ...base.filter((a) => a.startsWith('musculus')).map((a) => a.slice(8))])];
   const alt = same.map((x) => x.en);
   return { type: 'spell', t, prompt: t.ko, ask, target: t.en, answers, alt };
 }

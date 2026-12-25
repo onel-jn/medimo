@@ -113,7 +113,7 @@ export function Wrong() {
               {items.map(({ t, n }) => (
                 <div key={t.id} className="term">
                   <div className="term-head">
-                    <span className="term-en en">{t.en}</span>
+                    <span className="term-en en">{t.en}{t.eng && <span className="term-eng"> ({t.eng})</span>}</span>
                     <SpeakBtn text={t.en} />
                     <span className="spacer" />
                     <span className="badge tone-red">{n}회</span>
@@ -239,12 +239,12 @@ export function Search() {
     const nk = norm(k);
     const score = (t) => {
       const en = t.en.toLowerCase();
-      if (norm(en) === nk || t.ko === k) return 0;
+      if (norm(en) === nk || norm(t.eng || '') === nk || t.ko === k) return 0;
       if (en.startsWith(k) || t.ko.startsWith(k)) return 1;
       return 2;
     };
     return ALL.filter(
-      (t) => t.en.toLowerCase().includes(k) || (nk && norm(t.en).includes(nk)) || t.ko.includes(k) || t.an.toLowerCase().includes(k) || t.note.includes(k)
+      (t) => t.en.toLowerCase().includes(k) || (t.eng || '').toLowerCase().includes(k) || (nk && norm(t.en).includes(nk)) || t.ko.includes(k) || t.an.toLowerCase().includes(k) || t.note.includes(k)
     )
       .sort((a, b) => score(a) - score(b))
       .slice(0, 80);
@@ -255,7 +255,7 @@ export function Search() {
       <main className="page">
         <label className="search-box">
           <Icon name="search" size={20} className="muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="영어 또는 한글로 검색 (예: itis, 콩팥)" autoFocus aria-label="검색어" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="용어·영어·한글로 검색 (예: itis, ren, 콩팥)" autoFocus aria-label="검색어" />
           {q && (
             <button className="icon-btn sm" onClick={() => setQ('')} aria-label="지우기">
               <Icon name="close" size={18} />
@@ -273,7 +273,7 @@ export function Search() {
             {results.map((t) => (
               <div key={t.id} className="term">
                 <div className="term-head">
-                  <span className="term-en en">{t.en}</span>
+                  <span className="term-en en">{t.en}{t.eng && <span className="term-eng"> ({t.eng})</span>}</span>
                   <SpeakBtn text={t.en} />
                   <span className="spacer" />
                   {t.star && <StarBadge />}
@@ -334,7 +334,7 @@ export function Settings() {
           <button className="row" style={{ width: '100%' }} onClick={() => setSetting('autoSpeak', !set.autoSpeak)} aria-pressed={set.autoSpeak} disabled={!hasTTS}>
             <span style={{ flex: 1, textAlign: 'left' }}>
               <b style={{ fontSize: 15 }}>자동으로 읽어주기</b>
-              <span className="muted small" style={{ display: 'block' }}>카드·문제에 영어가 나오면 바로 발음해요</span>
+              <span className="muted small" style={{ display: 'block' }}>카드·문제에 용어가 나오면 바로 발음해요</span>
             </span>
             <span className={'switch ' + (set.autoSpeak ? 'is-on' : '')} />
           </button>

@@ -182,7 +182,7 @@ function Learn({ ch }) {
                     onClick={() => hide && setReveal((r) => new Set(r).add(t.id))}
                   >
                     <div className="term-head">
-                      <span className="term-en en">{t.en}</span>
+                      <span className="term-en en">{t.en}{t.eng && <span className="term-eng"> ({t.eng})</span>}</span>
                       <SpeakBtn text={t.en} />
                       <span className="spacer" />
                       {t.star && <StarBadge />}
@@ -220,8 +220,8 @@ function Learn({ ch }) {
 /* ───────── 2~6단계: 연습 ───────── */
 const MODE_INFO = {
   flash: { title: '카드 암기', desc: '앞면을 보고 뜻을 떠올린 뒤 넘겨서 확인하세요. 모르는 카드는 곧 다시 나와요.' },
-  quiz: { title: '객관식', desc: '영어 → 뜻, 뜻 → 영어, 구성요소 뜻 찾기 문제가 섞여 나와요.' },
-  spell: { title: '철자 쓰기', desc: '한글 뜻을 보고 영어 철자를 직접 쓰세요. 틀리면 한 번 따라 쓰며 익혀요.' },
+  quiz: { title: '객관식', desc: '용어 → 뜻, 뜻 → 용어, 구성요소 뜻 찾기 문제가 섞여 나와요. 해부 구조는 라틴어로 나와요.' },
+  spell: { title: '철자 쓰기', desc: '한글 뜻을 보고 철자를 직접 쓰세요(해부 구조는 라틴어). 틀리면 한 번 따라 쓰며 익혀요.' },
   build: { title: '용어 조립', desc: '접두사·어근·접미사 조각을 순서대로 골라 용어를 완성하세요.' },
   test: { title: '단원 평가', desc: '객관식·쓰기·조립이 섞인 20문항이에요. 힌트 없이 80점 이상이면 통과!' },
 };

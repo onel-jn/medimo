@@ -30,6 +30,7 @@ function TermDetail({ t }) {
       <div className="row" style={{ gap: 4 }}>
         <b className="en" style={{ fontSize: 16 }}>
           {t.en}
+          {t.eng && <span className="term-eng"> ({t.eng})</span>}
         </b>
         <SpeakBtn text={t.cat === 'pl' ? t.an : t.en} />
       </div>
@@ -143,8 +144,8 @@ export function FlashSession({ items, onFinish, onExit }) {
       <SessHead i={i} n={queue.length} onExit={onExit} />
       <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 10 }}>
         <div className="seg" style={{ width: 160 }}>
-          <button className={dir === 'en' ? 'is-on' : ''} onClick={() => (setDir('en'), setOpen(false))}>영 → 한</button>
-          <button className={dir === 'ko' ? 'is-on' : ''} onClick={() => (setDir('ko'), setOpen(false))}>한 → 영</button>
+          <button className={dir === 'en' ? 'is-on' : ''} onClick={() => (setDir('en'), setOpen(false))}>용어 → 뜻</button>
+          <button className={dir === 'ko' ? 'is-on' : ''} onClick={() => (setDir('ko'), setOpen(false))}>뜻 → 용어</button>
         </div>
       </div>
       <div className="q-card flash" onClick={flip} role="button" tabIndex={0} aria-label="카드 뒤집기">
@@ -154,6 +155,7 @@ export function FlashSession({ items, onFinish, onExit }) {
         </div>
         {dir === 'en' && <SpeakBtn text={t.en} size="md" className="speak-float" />}
         <div className={'q-prompt ' + (dir === 'en' ? 'en' : 'ko')}>{front}</div>
+        {dir === 'en' && t.eng && <div className="muted en small mt-8">{t.eng}</div>}
         {t.cat === 'pl' && dir === 'en' && <div className="muted small mt-8">복수형은?</div>}
         {open ? (
           <div className="answer">
@@ -161,6 +163,7 @@ export function FlashSession({ items, onFinish, onExit }) {
               <div className={'ans-main ' + (dir === 'ko' ? 'en' : '')}>{t.cat === 'pl' && dir === 'en' ? t.an : dir === 'en' ? t.ko : t.en}</div>
               {dir === 'ko' && <SpeakBtn text={t.en} />}
             </div>
+            {dir === 'ko' && t.eng && <div className="muted en small mt-8">{t.eng}</div>}
             {t.cat === 'b' && <div className="muted en small mt-8">{t.an}</div>}
             {t.cat === 'pl' && dir === 'en' && <div className="muted small mt-8">{t.ko}</div>}
             <Parts parts={t.parts} />
@@ -322,6 +325,7 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
         </div>
         <div className={'q-prompt ' + (q.t.cat === 'pl' ? 'en' : 'ko')}>{q.prompt}</div>
         <div className="q-ask mt-8">{q.ask}</div>
+        {q.t.eng && <div className="muted en small mt-8">영어: {q.t.eng}</div>}
         {!answered && hint > 0 && <div className="hint-mask" aria-label="힌트">{mask}</div>}
         {!answered && showParts && q.t.parts.length > 0 && (
           <div className="mt-12" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -346,7 +350,7 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
           className={inputCls}
           value={val}
           onChange={(e) => setVal(e.target.value)}
-          placeholder={answered && !answered.ok && practice && !retyped ? '정답을 따라 써 보세요' : '영어로 입력'}
+          placeholder={answered && !answered.ok && practice && !retyped ? '정답을 따라 써 보세요' : '철자 입력'}
           autoCapitalize="none"
           autoCorrect="off"
           autoComplete="off"
@@ -579,7 +583,7 @@ export function Runner({ questions, mode = 'practice', wrongMode = false, onFini
               {wrongs.map(({ q: wq }, k) => (
                 <div key={k} className="term">
                   <div className="term-head">
-                    <span className="term-en en">{wq.t.en}</span>
+                    <span className="term-en en">{wq.t.en}{wq.t.eng && <span className="term-eng"> ({wq.t.eng})</span>}</span>
                     <SpeakBtn text={wq.t.en} />
                     <span className="spacer" />
                     <CatBadge cat={wq.t.cat} />

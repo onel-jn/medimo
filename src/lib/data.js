@@ -3,6 +3,7 @@ import d2 from '../data/02-musculoskeletal.js';
 import d3 from '../data/03-organs.js';
 import d4 from '../data/04-systems.js';
 import d5 from '../data/05-extra.js';
+import LATIN from '../data/latin.js';
 
 export const CAT = {
   c: { label: '개념', tone: 'gray' },
@@ -51,6 +52,11 @@ function parseChapter(ch) {
     t.id = `${ch.id}:${cat}:${t.en}`;
     if (seen.has(t.id)) return;
     seen.add(t.id);
+    // 해부 구조는 라틴어를 메인(en)으로, 영어는 eng로 보관 (id는 영어 기준 유지)
+    if (cat === 'a' && LATIN[t.en]) {
+      t.eng = t.en;
+      t.en = LATIN[t.en];
+    }
     t.parts = parseParts(an);
     // 'w' 처럼 구성이 있는 용어 중 결합모음(o)만 있는 조각은 조립용으로 표시
     t.buildable = t.parts.length >= 2;
