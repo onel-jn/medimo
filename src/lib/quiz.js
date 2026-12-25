@@ -30,6 +30,9 @@ function distract(t, n, getText) {
   const tiers = [
     // 라틴어 용어는 라틴어끼리 보기를 구성 (영어 보기와 섞이면 정답이 티 나므로)
     ...(t.eng ? [ALL.filter((x) => x.eng && x.ch === t.ch), ALL.filter((x) => x.eng)] : []),
+    // 같은 분류(해부는 해부끼리, 질환은 질환끼리)를 먼저: 같은 단원 → 다른 단원
+    ALL.filter((x) => x.ch === t.ch && x.cat === t.cat),
+    ALL.filter((x) => x.cat === t.cat),
     ALL.filter((x) => x.ch === t.ch && group(x.cat) === g),
     ALL.filter((x) => group(x.cat) === g),
     ALL,

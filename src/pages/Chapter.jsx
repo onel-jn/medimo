@@ -243,6 +243,7 @@ function Practice({ ch, mode }) {
 
   if (!info) return null;
 
+  const allOn = sel.size === cats.length;
   const pool = eligible.filter((t) => sel.has(t.cat));
   const start = () => {
     if (mode === 'test') {
@@ -308,17 +309,19 @@ function Practice({ ch, mode }) {
                 <div className="card">
                   <div className="h3" style={{ fontSize: 15 }}>범위</div>
                   <div className="row mt-12" style={{ flexWrap: 'wrap', gap: 8 }}>
-                    <button className={'chip ' + (sel.size === cats.length ? 'is-on' : '')} onClick={() => setSel(new Set(sel.size === cats.length ? [] : cats))}>
+                    <button className={'chip ' + (allOn ? 'is-on' : '')} onClick={() => setSel(new Set(cats))}>
                       전체
                     </button>
                     {cats.map((c) => (
                       <button
                         key={c}
-                        className={'chip ' + (sel.has(c) ? 'is-on' : '')}
+                        className={'chip ' + (!allOn && sel.has(c) ? 'is-on' : '')}
                         onClick={() => {
+                          // 전체 상태에서 누르면 그 분류만, 이후엔 여러 개 추가·해제 (모두 해제되면 전체로)
+                          if (allOn) return setSel(new Set([c]));
                           const n = new Set(sel);
                           n.has(c) ? n.delete(c) : n.add(c);
-                          setSel(n);
+                          setSel(n.size ? n : new Set(cats));
                         }}
                       >
                         {CAT[c].label} <em>{eligible.filter((t) => t.cat === c).length}</em>
