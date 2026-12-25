@@ -12,7 +12,9 @@ export function TopBar({ title, backTo, right, brand }) {
       {brand ? (
         <div className="brand">
           <span className="brand-mark">
-            <Icon name="book" size={16} stroke={2.4} />
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z" fill="#fff" />
+            </svg>
           </span>
           메디모
         </div>
