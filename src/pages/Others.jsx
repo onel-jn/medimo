@@ -6,7 +6,7 @@ import { go } from '../lib/router.js';
 import { hasTTS, speak } from '../lib/speech.js';
 import { makeQuestions } from '../lib/quiz.js';
 import Icon from '../components/Icon.jsx';
-import { CatBadge, Empty, Parts, SpeakBtn, StarBadge, TopBar, toast } from '../components/ui.jsx';
+import { CatBadge, Empty, Parts, SpeakBtn, SearchBtn, StarBadge, TopBar, toast } from '../components/ui.jsx';
 import { FlashSession, Runner } from '../components/Session.jsx';
 import { ThemeToggle } from './Home.jsx';
 
@@ -17,7 +17,7 @@ export function Review() {
   const due = useMemo(() => ALL.filter((t) => isDue(s, t.id)), [s]);
   return (
     <>
-      <TopBar title="오늘의 복습" backTo="" right={<ThemeToggle />} />
+      <TopBar title="오늘의 복습" backTo="" right={<div className="row" style={{ gap: 0 }}><SearchBtn /><ThemeToggle /></div>} />
       <main className="page">
         {session ? (
           <>
@@ -79,7 +79,7 @@ export function Wrong() {
     .sort((a, b) => b.n - a.n);
   return (
     <>
-      <TopBar title="오답노트" backTo="" right={<ThemeToggle />} />
+      <TopBar title="오답노트" backTo="" right={<div className="row" style={{ gap: 0 }}><SearchBtn /><ThemeToggle /></div>} />
       <main className={'page ' + (session ? 'no-tab' : '')}>
         {session ? (
           session.type === 'flash' ? (
@@ -145,7 +145,7 @@ export function Exam() {
   const start = () => setSession({ qs: makeQuestions('test', pool, count), n: Date.now(), at: Date.now() });
   return (
     <>
-      <TopBar title="모의고사" backTo="" right={<ThemeToggle />} />
+      <TopBar title="모의고사" backTo="" right={<div className="row" style={{ gap: 0 }}><SearchBtn /><ThemeToggle /></div>} />
       <main className={'page ' + (session ? 'no-tab' : '')}>
         {session ? (
           <Runner

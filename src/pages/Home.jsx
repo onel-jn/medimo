@@ -3,7 +3,7 @@ import { isDue, isMastered, isSeen, setSetting, streak, useStore } from '../lib/
 import { pct } from '../lib/util.js';
 import { go } from '../lib/router.js';
 import Icon from '../components/Icon.jsx';
-import { TopBar } from '../components/ui.jsx';
+import { TopBar, SearchBtn } from '../components/ui.jsx';
 import { STEPS, stepDone } from './steps.js';
 import { useIsDark } from '../lib/theme.js';
 
@@ -37,6 +37,7 @@ export default function Home() {
         brand
         right={
           <div className="row" style={{ gap: 0 }}>
+            <SearchBtn />
             <ThemeToggle />
             <button className="icon-btn" onClick={() => go('settings')} aria-label="설정">
               <Icon name="settings" />

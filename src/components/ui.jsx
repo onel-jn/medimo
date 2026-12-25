@@ -18,14 +18,24 @@ export function TopBar({ title, backTo, right, brand }) {
         </div>
       ) : (
         <>
-          <button className="icon-btn" onClick={() => go(backTo ?? '')} aria-label="뒤로">
-            <Icon name="back" size={24} />
-          </button>
+          <div className="topbar-side">
+            <button className="icon-btn" onClick={() => go(backTo ?? '')} aria-label="뒤로">
+              <Icon name="back" size={24} />
+            </button>
+          </div>
           <div className="topbar-title">{title}</div>
         </>
       )}
-      {right ?? (!brand && <span style={{ width: 44 }} />)}
+      {brand ? right : <div className="topbar-side end">{right}</div>}
     </header>
+  );
+}
+
+export function SearchBtn() {
+  return (
+    <button className="icon-btn" onClick={() => go('search')} aria-label="용어 검색">
+      <Icon name="search" />
+    </button>
   );
 }
 
@@ -34,7 +44,6 @@ const TABS = [
   { to: 'review', name: 'review', label: '복습' },
   { to: 'exam', name: 'exam', label: '모의고사' },
   { to: 'wrong', name: 'note', label: '오답노트' },
-  { to: 'search', name: 'search', label: '검색' },
 ];
 
 export function TabBar() {
