@@ -13,7 +13,7 @@ import { STEPS, stepDone } from './steps.js';
 export default function Chapter({ id, mode }) {
   const ch = CH_BY_ID[id];
   useEffect(() => {
-    if (ch) setLast(ch.id);
+    if (ch && mode) setLast(ch.id);
     window.scrollTo(0, 0);
   }, [ch, mode]);
   if (!ch) {

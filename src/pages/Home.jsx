@@ -27,7 +27,8 @@ export default function Home() {
   const mastered = ALL.filter((t) => isMastered(s, t.id)).length;
   const due = ALL.filter((t) => isDue(s, t.id)).length;
   const st = streak(s);
-  const lastCh = s.last ? CH_BY_ID[s.last] : null;
+  const lastSteps = s.last ? s.steps[s.last] : null;
+  const lastCh = CH_BY_ID[s.last] && lastSteps && Object.keys(lastSteps).length && !STEPS.every((k) => stepDone(s.steps[s.last]?.[k.k])) ? CH_BY_ID[s.last] : null;
   const nextCh = lastCh || CHAPTERS.find((c) => !STEPS.every((k) => stepDone(s.steps[c.id]?.[k.k]))) || CHAPTERS[0];
 
   return (
@@ -59,7 +60,7 @@ export default function Home() {
               </button>
             ) : null}
             <button className={'btn btn-block ' + (due > 0 ? 'btn-soft' : 'btn-primary')} onClick={() => go(`ch/${nextCh.id}`)}>
-              {lastCh ? '이어서 학습' : '학습 시작'} · {nextCh.no}. {nextCh.title}
+              {lastCh ? '이어서 학습' : Object.keys(s.steps).length ? '다음 학습' : '학습 시작'} · {nextCh.no}. {nextCh.title}
             </button>
           </div>
         </section>
