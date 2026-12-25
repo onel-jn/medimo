@@ -1,0 +1,12 @@
+{
+  "name": "메디모",
+  "short_name": "메디모",
+  "description": "단계별로 외우고, 쓰고, 맞히는 의학용어 학습",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#3182f6",
+  "lang": "ko",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
