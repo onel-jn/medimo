@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Bar, CatBadge, Parts, Ring, SpeakBtn, StarBadge } from './ui.jsx';
-import { gradeCard, getState, recordAnswer } from '../lib/store.js';
+import HandPad from './HandPad.jsx';
+import { gradeCard, getState, recordAnswer, setSetting, useStore } from '../lib/store.js';
+import { recognize } from '../lib/handwriting.js';
 import { speak } from '../lib/speech.js';
 import { diff, pct, shuffle, useKey } from '../lib/util.js';
 import { isCorrectSpell, makeBuild, makeMC, makeSpell } from '../lib/quiz.js';
@@ -259,7 +261,17 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
   const [showParts, setShowParts] = useState(false);
   const [retyped, setRetyped] = useState(false);
   const [firstTry, setFirstTry] = useState('');
+  const [recog, setRecog] = useState(''); // '' | 'busy' | 'err'
   const ref = useRef(null);
+  const pad = useRef(null);
+  const req = useRef({ id: 0, ctl: null });
+  const hand = useStore().settings.spellInput === 'hand';
+
+  const cancelRecog = () => {
+    req.current.id++;
+    req.current.ctl?.abort();
+    setRecog('');
+  };
 
   useEffect(() => {
     setVal('');
@@ -267,8 +279,10 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
     setShowParts(false);
     setRetyped(false);
     setFirstTry('');
-    setTimeout(() => ref.current?.focus(), 50);
-  }, [q]);
+    cancelRecog();
+    pad.current?.clear();
+    if (!hand) setTimeout(() => ref.current?.focus(), 50);
+  }, [q, hand]);
 
   const target = q.target;
   const letters = target.replace(/[^A-Za-z0-9]/g, '').length;
@@ -284,25 +298,26 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
       .join(' ');
   })();
 
-  const submit = () => {
-    if (!val.trim()) return;
+  const submit = (v = val) => {
+    if (!v.trim()) return;
     if (!answered) {
-      const ok = isCorrectSpell(q, val);
-      setFirstTry(val);
-      onAnswer(ok, val, hint > 0 ? { hinted: true } : undefined);
+      const ok = isCorrectSpell(q, v);
+      setFirstTry(v);
+      onAnswer(ok, v, hint > 0 ? { hinted: true } : undefined);
       if (ok) {
         speak(target);
         setCanNext(true);
       } else if (practice) {
         setVal('');
         setCanNext(false);
-        setTimeout(() => ref.current?.focus(), 30);
+        if (hand) pad.current?.clear();
+        else setTimeout(() => ref.current?.focus(), 30);
       } else setCanNext(true);
       return;
     }
     // 틀린 뒤 따라 쓰기
     if (practice && !answered.ok && !retyped) {
-      if (isCorrectSpell(q, val)) {
+      if (isCorrectSpell(q, v)) {
         setRetyped(true);
         setCanNext(true);
         speak(target);
@@ -313,6 +328,29 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
       }
     }
   };
+
+  // 손글씨: 쓰기를 멈추면 읽고, 정답이면 바로 채점해요. 틀린 철자는 '확인'을 눌러야 채점돼요.
+  const onIdle = async (strokes, w, h) => {
+    req.current.ctl?.abort();
+    const id = ++req.current.id;
+    const ctl = new AbortController();
+    req.current.ctl = ctl;
+    setRecog('busy');
+    try {
+      const cands = await recognize(strokes, w, h, ctl.signal);
+      if (id !== req.current.id) return;
+      const top = cands[0] || '';
+      setRecog('');
+      setVal(top);
+      const retypeStep = answered && practice && !answered.ok && !retyped;
+      if (top && (!answered || retypeStep) && isCorrectSpell(q, top)) submitRef.current(top);
+    } catch (e) {
+      if (id !== req.current.id || e.name === 'AbortError') return;
+      setRecog('err');
+    }
+  };
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
 
   const inputCls = 'spell-input en' + (answered ? (answered.ok || retyped ? ' good' : firstTry && !val ? ' bad' : '') : '');
   const locked = answered && (answered.ok || retyped || !practice);
@@ -350,15 +388,44 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
           className={inputCls}
           value={val}
           onChange={(e) => setVal(e.target.value)}
-          placeholder={answered && !answered.ok && practice && !retyped ? '정답을 따라 써 보세요' : '철자 입력'}
+          placeholder={
+            hand
+              ? recog === 'busy'
+                ? '읽는 중…'
+                : answered && !answered.ok && practice && !retyped
+                  ? '아래에 정답을 따라 써 보세요'
+                  : '아래에 쓰면 읽은 글자가 나와요'
+              : answered && !answered.ok && practice && !retyped
+                ? '정답을 따라 써 보세요'
+                : '철자 입력'
+          }
           autoCapitalize="none"
           autoCorrect="off"
           autoComplete="off"
           spellCheck={false}
           lang="en"
-          readOnly={!!locked}
-          aria-label="정답 입력"
+          readOnly={!!locked || hand}
+          tabIndex={hand ? -1 : undefined}
+          aria-label={hand ? '읽은 글자' : '정답 입력'}
         />
+        {hand && !locked && (
+          <HandPad
+            ref={pad}
+            onIdle={onIdle}
+            onChange={(n) => {
+              if (!n) {
+                cancelRecog();
+                setVal('');
+              } else if (recog === 'err') setRecog('');
+            }}
+            state={recog === 'busy' ? 'is-busy' : ''}
+          />
+        )}
+        {hand && recog === 'err' && !locked && (
+          <div className="small mt-8" style={{ color: 'var(--bad)' }}>
+            글씨를 읽지 못했어요. 인터넷 연결을 확인하거나 키보드로 입력해 주세요.
+          </div>
+        )}
         {!answered && (
           <div className="grid-2 mt-12">
             <button type="button" className="btn btn-gray btn-md" onClick={() => setHint((h) => Math.min(letters, h + 1))}>
@@ -376,13 +443,18 @@ function SpellQuestion({ q, answered, onAnswer, practice, setCanNext }) {
           </div>
         )}
         {!answered && (
-          <button type="submit" className="btn btn-primary btn-block mt-12" disabled={!val.trim()}>
-            확인 <kbd>Enter</kbd>
+          <button type="submit" className="btn btn-primary btn-block mt-12" disabled={!val.trim() || recog === 'busy'}>
+            {hand ? '이대로 채점' : <>확인 <kbd>Enter</kbd></>}
           </button>
         )}
         {answered && practice && !answered.ok && !retyped && (
-          <button type="submit" className="btn btn-soft btn-block mt-12" disabled={!val.trim()}>
+          <button type="submit" className="btn btn-soft btn-block mt-12" disabled={!val.trim() || recog === 'busy'}>
             따라 쓰기 확인
+          </button>
+        )}
+        {!locked && (
+          <button type="button" className="link-btn mt-12" onClick={() => setSetting('spellInput', hand ? 'type' : 'hand')}>
+            {hand ? '키보드로 입력하기' : '손글씨로 쓰기'}
           </button>
         )}
       </form>

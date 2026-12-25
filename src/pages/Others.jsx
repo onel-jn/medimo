@@ -327,6 +327,28 @@ export function Settings() {
         </div>
 
         <div className="section-title">
+          <h2>철자 쓰기</h2>
+        </div>
+        <div className="card">
+          <b style={{ fontSize: 15 }}>입력 방식</b>
+          <div className="seg mt-12">
+            {[
+              ['type', '키보드'],
+              ['hand', '손글씨'],
+            ].map(([k, l]) => (
+              <button key={k} className={(set.spellInput || 'type') === k ? 'is-on' : ''} onClick={() => setSetting('spellInput', k)}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <p className="muted small mt-12" style={{ margin: '12px 0 0' }}>
+            {set.spellInput === 'hand'
+              ? '손가락이나 펜으로 쓰고 잠시 멈추면 읽어요. 정답이면 바로 맞았다고 알려주고, 틀린 철자는 쓴 그대로 채점해요. 인식을 위해 획 좌표만 Google 필기 인식으로 보내며, 인터넷 연결이 필요해요.'
+              : '키보드로 철자를 입력해요.'}
+          </p>
+        </div>
+
+        <div className="section-title">
           <h2>발음</h2>
           {!hasTTS && <span>이 브라우저는 음성을 지원하지 않아요</span>}
         </div>

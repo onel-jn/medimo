@@ -13,7 +13,7 @@ function defaults() {
     days: [], // 학습한 날짜(dayNum)
     exams: [], // { at, score, total, chapters }
     last: null, // 마지막으로 본 단원
-    settings: { theme: 'auto', autoSpeak: false, rate: 0.9 },
+    settings: { theme: 'auto', autoSpeak: false, rate: 0.9, spellInput: 'type' },
   };
 }
 

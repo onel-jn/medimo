@@ -426,3 +426,22 @@ button.list-item:hover, a.list-item:hover { background: var(--card-2); }
 .diff-label { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 13px; font-weight: 700; color: var(--text-3); letter-spacing: 0; display: inline-block; width: 40px; }
 .spell-input:focus-visible, .search-box input:focus-visible { outline: none; }
 @keyframes pageIn { from { transform: translateY(6px); } to { transform: none; } }
+
+/* 손글씨 입력 */
+.hand-pad { position: relative; margin-top: 12px; }
+.hand-pad canvas {
+  display: block; width: 100%; height: 190px; border-radius: 18px;
+  background: var(--card); box-shadow: inset 0 0 0 2px var(--line);
+  touch-action: none; cursor: crosshair; transition: box-shadow 0.15s;
+}
+.hand-pad.is-busy canvas { box-shadow: inset 0 0 0 2px var(--accent); }
+.hand-pad.is-disabled canvas { opacity: 0.5; pointer-events: none; }
+.hand-guide {
+  position: absolute; left: 22px; right: 22px; top: 128px; height: 0;
+  border-top: 2px dashed var(--line); pointer-events: none;
+}
+.hand-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.link-btn {
+  display: block; margin-left: auto; margin-right: auto; background: none; border: 0; padding: 6px 10px;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--text-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
