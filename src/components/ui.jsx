@@ -72,7 +72,7 @@ export function CatBadge({ cat }) {
 
 export function StarBadge() {
   return (
-    <span className="badge star" title="기출·핵심">
+    <span className="badge star" title="핵심 용어">
       <Icon name="star" size={11} fill stroke={0} /> 핵심
     </span>
   );

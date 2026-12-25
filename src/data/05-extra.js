@@ -1,8 +1,8 @@
-// 강의노트에는 없지만 교재 목차(면역·영상의학·약리학)와 실무에서 자주 쓰이는 내용을 보강한 단원
+// 심화 단원: 면역·영상의학·약리학·의무기록 약어
 const MT_DATA = [];
 
 MT_DATA.push({
-  id: 'c19', no: 19, part: '보강', title: '면역계통과 감염', en: 'Immune System & Infection',
+  id: 'c19', no: 19, part: '심화', title: '면역계통과 감염', en: 'Immune System & Infection',
   intro: [
     '면역은 선천면역(비특이적)과 후천면역(특이적: 체액성 B세포·세포성 T세포)으로 나뉜다.',
     '항원(antigen)은 면역반응을 일으키는 물질, 항체(antibody)는 B세포가 만드는 면역글로불린.',
@@ -83,7 +83,7 @@ b|BCG|결핵예방백신|bacille Calmette-Guérin|
 });
 
 MT_DATA.push({
-  id: 'c20', no: 20, part: '보강', title: '영상의학과 검사', en: 'Radiology & Imaging',
+  id: 'c20', no: 20, part: '심화', title: '영상의학과 검사', en: 'Radiology & Imaging',
   intro: [
     '방사선(X선) 촬영은 뼈·폐를, CT는 단면, MRI는 연부조직을 잘 보여준다.',
     '초음파(ultrasonography)는 방사선이 없어 임신부·태아 검사에 쓰인다.',
@@ -152,7 +152,7 @@ b|KUB|콩팥·요관·방광 단순촬영|kidney, ureter, bladder|
 });
 
 MT_DATA.push({
-  id: 'c21', no: 21, part: '보강', title: '약리학', en: 'Pharmacology',
+  id: 'c21', no: 21, part: '심화', title: '약리학', en: 'Pharmacology',
   intro: [
     'pharmac/o(약) + logy(학문) = pharmacology(약리학).',
     '약물 이름은 작용에 anti-(대항)를 붙인 경우가 많다: antibiotic, antihypertensive, anticoagulant.',
@@ -236,7 +236,7 @@ b|inj|주사|injection|
 });
 
 MT_DATA.push({
-  id: 'c22', no: 22, part: '보강', title: '의무기록·처방 약어', en: 'Chart & Prescription Abbreviations',
+  id: 'c22', no: 22, part: '심화', title: '의무기록·처방 약어', en: 'Chart & Prescription Abbreviations',
   intro: [
     '처방 시간 약어: qd(하루 1회) · bid(2회) · tid(3회) · qid(4회) · hs(취침 시) · prn(필요 시).',
     '식사 관련: ac(식전) · pc(식후) · NPO(금식).',

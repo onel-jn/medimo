@@ -63,7 +63,7 @@ export const CHAPTERS = [...d1, ...d2, ...d3, ...d4, ...d5].map(parseChapter).so
 export const ALL = CHAPTERS.flatMap((c) => c.terms);
 export const BY_ID = Object.fromEntries(ALL.map((t) => [t.id, t]));
 export const CH_BY_ID = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]));
-export const PART_GROUPS = ['기초', '계통', '보강'];
+export const PART_GROUPS = ['기초', '계통', '심화'];
 
 /** 조립·분석 문제의 오답 보기용 구성요소 사전 (조각 → 뜻) */
 export const PART_DICT = (() => {

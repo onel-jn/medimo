@@ -99,8 +99,8 @@ export default function Home() {
         {PART_GROUPS.map((g) => (
           <section key={g}>
             <div className="section-title">
-              <h2>{g === '기초' ? '기초 다지기' : g === '계통' ? '계통별 용어' : '보강 단원'}</h2>
-              <span>{g === '보강' ? '교재 범위 추가' : `${CHAPTERS.filter((c) => c.part === g).length}개 단원`}</span>
+              <h2>{g === '기초' ? '기초 다지기' : g === '계통' ? '계통별 용어' : '심화 단원'}</h2>
+              <span>{CHAPTERS.filter((c) => c.part === g).length}개 단원</span>
             </div>
             <div className="stack" style={{ gap: 10 }}>
               {CHAPTERS.filter((c) => c.part === g).map((c) => {
