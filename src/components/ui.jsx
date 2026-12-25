@@ -14,7 +14,7 @@ export function TopBar({ title, backTo, right, brand }) {
           <span className="brand-mark">
             <Icon name="book" size={16} stroke={2.4} />
           </span>
-          의학용어 마스터
+          메디모
         </div>
       ) : (
         <>
